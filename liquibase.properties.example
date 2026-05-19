@@ -1,0 +1,6 @@
+changeLogFile=src/main/resources/db/changelog/db.changelog-master.yaml
+url=jdbc:postgresql://localhost:5437/graphql
+username=graphql
+password=changeme
+driver=org.postgresql.Driver
+contexts=dev

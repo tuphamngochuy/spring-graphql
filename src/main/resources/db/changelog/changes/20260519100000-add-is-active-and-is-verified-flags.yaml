@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260519100000-add-is-active-and-is-verified-flags
+      author: huy
+      runInTransaction: true
+      comment: Add is_active to users and is_active/is_verified to user_aliases (default false, not null)
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              BEGIN;
+
+              ALTER TABLE id.users
+                ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT FALSE;
+
+              ALTER TABLE id.user_aliases
+                ADD COLUMN is_active   BOOLEAN NOT NULL DEFAULT FALSE,
+                ADD COLUMN is_verified BOOLEAN NOT NULL DEFAULT FALSE;
+
+              COMMIT;
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              BEGIN;
+
+              ALTER TABLE id.user_aliases
+                DROP COLUMN IF EXISTS is_verified,
+                DROP COLUMN IF EXISTS is_active;
+
+              ALTER TABLE id.users
+                DROP COLUMN IF EXISTS is_active;
+
+              COMMIT;

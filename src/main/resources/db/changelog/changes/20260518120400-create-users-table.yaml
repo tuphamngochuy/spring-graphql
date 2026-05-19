@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260518120400-create-users-table
+      author: huy
+      runInTransaction: true
+      comment: User table in identity schema with audit columns and soft delete
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              BEGIN;
+
+              CREATE TABLE id.users (
+                id            UUID         PRIMARY KEY DEFAULT uuid_generate_v4(),
+                display_name  VARCHAR(255) NOT NULL,
+                username      VARCHAR(100) NOT NULL,
+                password      VARCHAR(255),
+                salt          VARCHAR(255),
+                created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                created_by    UUID         REFERENCES id.users(id),
+                updated_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                updated_by    UUID         REFERENCES id.users(id),
+                deleted_at    TIMESTAMPTZ,
+                deleted_by    UUID         REFERENCES id.users(id)
+              );
+
+              CREATE UNIQUE INDEX idx_users_username_active
+                ON id.users (username)
+                WHERE deleted_at IS NULL;
+
+              CREATE INDEX idx_users_deleted_at ON id.users (deleted_at);
+
+              COMMIT;
+      rollback:
+        - sql:
+            sql: DROP TABLE IF EXISTS id.users CASCADE

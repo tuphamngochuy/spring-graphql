@@ -1,0 +1,41 @@
+extend type Mutation {
+    signUp(input: SignUpInput!): OtpTokenPair!
+    signIn(input: SignInInput!): OtpTokenPair!
+    "OTP token must be sent in the `X-Authorization` HTTP header."
+    confirmSignUp(input: ConfirmSignUpInput!): AuthTokenPair!
+    "OTP token must be sent in the `X-Authorization` HTTP header."
+    confirmSignIn(input: ConfirmSignInInput!): AuthTokenPair!
+}
+
+input SignUpInput {
+    username: String!
+    password: String!
+    displayName: String!
+}
+
+input SignInInput {
+    username: String!
+    password: String!
+}
+
+input ConfirmSignUpInput {
+    code: String!
+}
+
+input ConfirmSignInInput {
+    code: String!
+}
+
+type OtpTokenPair {
+    otpToken: String!
+    refreshOtpToken: String!
+    expiresAt: String!
+    refreshExpiresAt: String!
+}
+
+type AuthTokenPair {
+    accessToken: String!
+    refreshToken: String!
+    expiresAt: String!
+    refreshExpiresAt: String!
+}

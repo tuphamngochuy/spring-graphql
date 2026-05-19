@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260518120100-create-id-schema
+      author: huy
+      comment: Identity & access bounded context
+      changes:
+        - sql:
+            sql: |
+              CREATE SCHEMA IF NOT EXISTS id;
+              COMMENT ON SCHEMA id IS 'Identity & access: accounts, credentials, sessions';
+      rollback:
+        - sql:
+            sql: DROP SCHEMA IF EXISTS id CASCADE

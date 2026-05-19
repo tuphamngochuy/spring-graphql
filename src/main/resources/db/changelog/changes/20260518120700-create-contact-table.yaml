@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260518120700-create-contact-table
+      author: huy
+      runInTransaction: true
+      comment: Contact table - phone/email/address records owned by a person
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              BEGIN;
+
+              CREATE TYPE profile.contact_type AS ENUM ('PHONE', 'EMAIL', 'ADDRESS');
+
+              CREATE TABLE profile.contact (
+                id           UUID                  PRIMARY KEY DEFAULT uuid_generate_v4(),
+                person_id    UUID                  NOT NULL REFERENCES profile.person(id) ON DELETE CASCADE,
+                type         profile.contact_type  NOT NULL,
+                value        TEXT                  NOT NULL,
+                label        VARCHAR(50),
+                is_primary   BOOLEAN               NOT NULL DEFAULT FALSE,
+                created_at   TIMESTAMPTZ           NOT NULL DEFAULT NOW(),
+                created_by   UUID                  REFERENCES id.users(id),
+                updated_at   TIMESTAMPTZ           NOT NULL DEFAULT NOW(),
+                updated_by   UUID                  REFERENCES id.users(id),
+                deleted_at   TIMESTAMPTZ,
+                deleted_by   UUID                  REFERENCES id.users(id)
+              );
+
+              CREATE INDEX idx_contact_person_id
+                ON profile.contact (person_id);
+
+              CREATE UNIQUE INDEX idx_contact_one_primary_per_type
+                ON profile.contact (person_id, type)
+                WHERE is_primary AND deleted_at IS NULL;
+
+              COMMIT;
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              DROP TABLE IF EXISTS profile.contact CASCADE;
+              DROP TYPE IF EXISTS profile.contact_type;

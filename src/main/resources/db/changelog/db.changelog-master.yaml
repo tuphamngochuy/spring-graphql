@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/20260518120000-init-uuid-extension.yaml
+  - include:
+      file: db/changelog/changes/20260518120100-create-id-schema.yaml
+  - include:
+      file: db/changelog/changes/20260518120200-create-profile-schema.yaml
+  - include:
+      file: db/changelog/changes/20260518120300-create-product-schema.yaml
+  - include:
+      file: db/changelog/changes/20260518120400-create-users-table.yaml
+  - include:
+      file: db/changelog/changes/20260518120500-create-user-aliases-table.yaml
+  - include:
+      file: db/changelog/changes/20260518120600-create-person-table.yaml
+  - include:
+      file: db/changelog/changes/20260518120700-create-contact-table.yaml
+  - include:
+      file: db/changelog/changes/20260519100000-add-is-active-and-is-verified-flags.yaml

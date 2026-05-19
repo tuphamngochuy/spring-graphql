@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260518120500-create-user-aliases-table
+      author: huy
+      runInTransaction: true
+      comment: User aliases - links a user to a phone, email, or external identity
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              BEGIN;
+
+              CREATE TYPE id.user_alias_type AS ENUM ('PHONE', 'EMAIL', 'MICROSOFT_ID');
+
+              CREATE TABLE id.user_aliases (
+                id            UUID                PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id       UUID                NOT NULL REFERENCES id.users(id) ON DELETE CASCADE,
+                type          id.user_alias_type  NOT NULL,
+                value         VARCHAR(255)        NOT NULL,
+                created_at    TIMESTAMPTZ         NOT NULL DEFAULT NOW(),
+                created_by    UUID                REFERENCES id.users(id),
+                updated_at    TIMESTAMPTZ         NOT NULL DEFAULT NOW(),
+                updated_by    UUID                REFERENCES id.users(id),
+                deleted_at    TIMESTAMPTZ,
+                deleted_by    UUID                REFERENCES id.users(id)
+              );
+
+              CREATE UNIQUE INDEX idx_user_aliases_type_value_active
+                ON id.user_aliases (type, value)
+                WHERE deleted_at IS NULL;
+
+              CREATE INDEX idx_user_aliases_user_id
+                ON id.user_aliases (user_id);
+
+              COMMIT;
+      rollback:
+        - sql:
+            splitStatements: false
+            sql: |
+              DROP TABLE IF EXISTS id.user_aliases CASCADE;
+              DROP TYPE IF EXISTS id.user_alias_type;

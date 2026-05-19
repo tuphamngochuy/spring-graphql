@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260518120600-create-person-table
+      author: huy
+      runInTransaction: true
+      comment: Person table - real-world identity tied to a user
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              BEGIN;
+
+              CREATE TABLE profile.person (
+                id              UUID         PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id         UUID         NOT NULL REFERENCES id.users(id) ON DELETE CASCADE,
+                first_name      VARCHAR(100) NOT NULL,
+                last_name       VARCHAR(100) NOT NULL,
+                middle_name     VARCHAR(100),
+                date_of_birth   DATE,
+                created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                created_by      UUID         REFERENCES id.users(id),
+                updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                updated_by      UUID         REFERENCES id.users(id),
+                deleted_at      TIMESTAMPTZ,
+                deleted_by      UUID         REFERENCES id.users(id)
+              );
+
+              CREATE UNIQUE INDEX idx_person_user_id_active
+                ON profile.person (user_id)
+                WHERE deleted_at IS NULL;
+
+              CREATE INDEX idx_person_deleted_at
+                ON profile.person (deleted_at);
+
+              COMMIT;
+      rollback:
+        - sql:
+            sql: DROP TABLE IF EXISTS profile.person CASCADE

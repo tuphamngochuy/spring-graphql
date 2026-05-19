@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260518130000-seed-root-user
+      author: huy
+      runInTransaction: true
+      comment: Seed root admin account - runs in all environments
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              DO $$
+              DECLARE
+                root_id UUID;
+              BEGIN
+                SELECT id INTO root_id FROM id.users WHERE username = 'root';
+
+                IF root_id IS NULL THEN
+                  root_id := uuid_generate_v4();
+
+                  INSERT INTO id.users (id, display_name, username, password, salt)
+                  VALUES (
+                    root_id,
+                    'Root Administrator',
+                    'root',
+                    NULL,
+                    NULL
+                  );
+
+                  INSERT INTO id.user_aliases (user_id, type, value)
+                  VALUES
+                    (root_id, 'EMAIL', 'root@graphql.local'),
+                    (root_id, 'PHONE', '+10000000000');
+
+                  INSERT INTO profile.person (user_id, first_name, last_name)
+                  VALUES (root_id, 'Root', 'Administrator');
+                END IF;
+              END $$;
+      rollback:
+        - sql:
+            sql: DELETE FROM id.users WHERE username = 'root';

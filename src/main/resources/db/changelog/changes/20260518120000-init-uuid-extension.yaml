@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260518120000-init-uuid-extension
+      author: huy
+      comment: Enable uuid-ossp extension for UUID generation
+      changes:
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+      rollback:
+        - sql:
+            sql: DROP EXTENSION IF EXISTS "uuid-ossp"

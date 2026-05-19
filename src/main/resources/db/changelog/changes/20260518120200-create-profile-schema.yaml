@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260518120200-create-profile-schema
+      author: huy
+      comment: Profile bounded context
+      changes:
+        - sql:
+            sql: |
+              CREATE SCHEMA IF NOT EXISTS profile;
+              COMMENT ON SCHEMA profile IS 'User profiles and preferences';
+      rollback:
+        - sql:
+            sql: DROP SCHEMA IF EXISTS profile CASCADE
